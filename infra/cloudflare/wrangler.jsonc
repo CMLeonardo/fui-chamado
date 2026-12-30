@@ -1,0 +1,48 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Banco, bucket, Turnstile e domínio próprio são do Terraform. Não declare "routes" aqui.
+  "name": "fui-chamado",
+  "main": "../../apps/api/src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../apps/web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/internal/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fui-chamado",
+      "database_id": "SUBSTITUA_D1_DATABASE_ID", // terraform output d1_database_id
+      "migrations_dir": "../../apps/api/migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "DOCUMENTS", "bucket_name": "fui-chamado-documents" }],
+  "triggers": {
+    // coleta, envio de e-mails, backup e limpeza (UTC)
+    "crons": ["*/30 * * * *", "*/5 * * * *", "15 6 * * *"]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PUBLIC_BASE_URL": "https://fui-chamado.SUBSTITUA.workers.dev",
+    "EMAIL_PROVIDER": "resend",
+    "EMAIL_FROM": "Fui Chamado? <alertas@SUBSTITUA_DOMINIO_VERIFICADO>",
+    "EMAIL_REPLY_TO": "fuichamadohelp@gmail.com",
+    "EMAIL_DAILY_LIMIT": "100",
+    "ACTIVE_SUBSCRIBERS_LIMIT": "80",
+    "GITHUB_REPOSITORY": "SUBSTITUA_DONO/fui-chamado"
+  },
+  // O deploy falha se faltar algum. HEALTHCHECK_URL também é segredo, mas opcional.
+  "secrets": {
+    "required": ["COLLECTOR_TOKEN", "TOKEN_SECRET", "RESEND_API_KEY", "TURNSTILE_SECRET", "GITHUB_DISPATCH_TOKEN"]
+  },
+  "observability": {
+    "enabled": true,
+    // O descadastro leva o token na URL: ela não pode ir para os logs.
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
+}

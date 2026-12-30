@@ -1,0 +1,61 @@
+---
+import UniversityRows from "../components/UniversityRows.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Seu cadastro | Fui Chamado?" noindex>
+  <div class="wrap page">
+    <div class="sheet" id="manage">
+      <p data-state="loading" role="status" hidden>Carregando seu cadastro.</p>
+
+      <div data-state="ready" hidden>
+        <h1>Seu cadastro</h1>
+        <p>Os avisos vão para <strong class="break" id="manage-email"></strong>.</p>
+        <form id="manage-form" novalidate>
+          <fieldset>
+            <legend>Universidades que você acompanha</legend>
+            <UniversityRows />
+          </fieldset>
+          <button class="button" id="save-button" type="submit">Salvar alterações</button>
+          <p class="field-error" id="manage-message" role="status"></p>
+        </form>
+
+        <section class="danger" aria-labelledby="delete-title">
+          <h2 id="delete-title">Parar de receber</h2>
+          <button class="button button-quiet" id="delete-ask" type="button">Apagar cadastro</button>
+          <div id="delete-panel" hidden>
+            <p id="delete-question" tabindex="-1">
+              <strong>Apagar mesmo?</strong> Seu e-mail e suas universidades serão removidos e os avisos param. Não dá para desfazer.
+            </p>
+            <div class="actions">
+              <button class="button button-danger" id="delete-confirm" type="button">Sim, apagar cadastro</button>
+              <button class="button button-quiet" id="delete-cancel" type="button">Manter cadastro</button>
+            </div>
+            <p class="field-error" id="delete-error" role="alert"></p>
+          </div>
+        </section>
+      </div>
+
+      <div data-state="error" role="alert" hidden>
+        <h1>Não deu para abrir seu cadastro</h1>
+        <p id="manage-load-error"></p>
+        <button class="button" id="manage-retry" type="button">Tentar de novo</button>
+      </div>
+
+      <div data-state="invalid" hidden>
+        <h1 tabindex="-1">Abra esta página pelo link do e-mail</h1>
+        <p>O link identifica seu cadastro, e aqui ele está faltando ou não vale mais. Se você recarregou a página, abra o link de novo.</p>
+        <p><a class="link-block" href="/">Voltar ao cadastro</a></p>
+      </div>
+
+      <div data-state="deleted" hidden>
+        <h1 tabindex="-1">Cadastro apagado</h1>
+        <p>Você não vai mais receber avisos. Boa sorte com a sua vaga!</p>
+        <p><a class="link-block" href="/chamadas">Ver as chamadas publicadas</a></p>
+      </div>
+    </div>
+  </div>
+</Base>
+<script>
+  import "../scripts/manage.ts";
+</script>

@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Confirmar cadastro | Fui Chamado?" noindex>
+  <div class="wrap page">
+    <div class="sheet" id="confirm">
+      <div data-state="ready" hidden>
+        <h1>Confirme seu cadastro</h1>
+        <p>Toque no botão para começar a receber os avisos.</p>
+        <button class="button" id="confirm-button" type="button">Confirmar cadastro</button>
+        <p class="field-error" id="confirm-error" role="alert"></p>
+      </div>
+      <div data-state="active" hidden>
+        <h1 tabindex="-1">Cadastro confirmado</h1>
+        <p>Quando sair uma nova chamada, você recebe um e-mail.</p>
+        <p>Ele avisa que a lista saiu. Para saber se você foi chamado, procure seu nome no documento oficial.</p>
+        <p><a class="link-block" data-manage href="/gerenciar">Mudar universidades ou apagar cadastro</a></p>
+      </div>
+      <div data-state="waitlist" hidden>
+        <h1 tabindex="-1">Você está na fila para receber avisos</h1>
+        <p>Seu e-mail foi confirmado, mas as vagas deste teste acabaram. <strong>Por enquanto você não vai receber avisos.</strong></p>
+        <p>Esta fila é só do nosso site e não muda sua posição no Sisu. Continue olhando o site da sua universidade.</p>
+        <p><a class="link-block" href="/chamadas">Ver as chamadas publicadas</a></p>
+        <p><a class="link-block" data-manage href="/gerenciar">Mudar universidades ou apagar cadastro</a></p>
+      </div>
+      <div data-state="invalid" hidden>
+        <h1 tabindex="-1">Este link não funciona mais</h1>
+        <p>Ele pode ter vencido, já ter sido usado ou ter vindo incompleto. Abra de novo o link pelo e-mail.</p>
+        <p>Se não resolver, faça o cadastro outra vez.</p>
+        <p><a class="link-block" href="/">Voltar ao cadastro</a></p>
+      </div>
+    </div>
+  </div>
+</Base>
+<script>
+  import "../scripts/confirm.ts";
+</script>

@@ -1,0 +1,40 @@
+name: Coleta
+
+# O Worker dispara a cada 30 min. O schedule é reserva, caso esse disparo falhe:
+# de hora em hora fica dentro do limite de 2 h para uma fonte virar "stale".
+# Os logs são públicos: o coletor nunca imprime conteúdo de página ou de PDF.
+on:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Todas as chamadas da edição (use na primeira coleta)
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && vars.API_BASE_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund -w @fui-chamado/collector
+      - run: npm start -w @fui-chamado/collector -- ${{ inputs.all && '--all' || '' }}
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          COLLECTOR_TOKEN: ${{ secrets.COLLECTOR_TOKEN }}

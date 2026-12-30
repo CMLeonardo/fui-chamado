@@ -1,0 +1,93 @@
+---
+import { UNIVERSITIES } from "@fui-chamado/shared";
+import UniversityRows from "../components/UniversityRows.astro";
+import Base from "../layouts/Base.astro";
+
+const acronyms = JSON.stringify(Object.fromEntries(UNIVERSITIES.map((u) => [u.id, u.acronym])));
+---
+
+<Base title="Fui Chamado? Avisos da lista de espera do Sisu">
+  <section class="wall">
+    <div class="wrap wall-grid">
+      <div class="wall-text">
+        <h1>Saiu chamada da lista de espera? A gente avisa.</h1>
+        <p class="lead">
+          Você recebe um e-mail quando sua universidade publica uma nova chamada do Sisu. É de graça.
+        </p>
+      </div>
+
+      <div class="sheet" id="signup-sheet">
+        <form id="signup" data-state="form" novalidate>
+          <fieldset aria-describedby="universities-error">
+            <legend>Marque onde você está na lista de espera</legend>
+            <UniversityRows withStatus />
+          </fieldset>
+          <p class="field-error" id="universities-error" role="alert"></p>
+          <p class="small" id="sources-summary" role="status"></p>
+
+          <label class="field-label" for="email">Seu e-mail</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="254"
+            required
+            aria-describedby="email-error"
+          />
+          <p class="field-error" id="email-error" role="alert"></p>
+
+          <div id="turnstile" hidden></div>
+          <button class="button" id="signup-button" type="submit">Quero ser avisado</button>
+          <p class="field-error" id="form-error" role="alert"></p>
+
+          <div class="limits">
+            <p><strong>Avisamos que a lista saiu. Não sabemos se você foi chamado.</strong></p>
+            <p>Confira sempre seu nome e o prazo no documento oficial. Não somos site do governo nem das universidades.</p>
+          </div>
+          <p class="small">
+            O serviço está em teste e tem vagas limitadas. Guardamos seu e-mail e suas universidades, e você apaga
+            quando quiser. <a href="/privacidade">Como cuidamos dos seus dados</a>
+          </p>
+        </form>
+
+        <div data-state="sent" hidden>
+          <h2 tabindex="-1">Falta confirmar no seu e-mail</h2>
+          <p>Abra a mensagem enviada para <strong class="break" id="sent-email"></strong> e toque no link.</p>
+          <p>Sem a confirmação, você não recebe avisos. Se ela não chegar em alguns minutos, olhe o spam.</p>
+          <button class="button button-quiet" id="signup-again" type="button">Corrigir o e-mail</button>
+        </div>
+      </div>
+
+      <section class="wall-steps" aria-labelledby="how-title">
+        <h2 id="how-title">Como funciona</h2>
+        <ol class="steps">
+          <li><strong>Você confirma o e-mail.</strong> Não tem senha nem conta para criar.</li>
+          <li><strong>Olhamos as páginas oficiais.</strong> A verificação se repete ao longo do dia.</li>
+          <li><strong>Saiu chamada nova, chega um e-mail.</strong> Ele leva você ao documento da universidade.</li>
+          <li><strong>Você procura seu nome na lista.</strong> Se estiver lá, siga as instruções de matrícula do documento.</li>
+        </ol>
+      </section>
+    </div>
+  </section>
+
+  <section class="wrap section" id="latest" aria-labelledby="latest-title">
+    <h2 id="latest-title">Últimas chamadas</h2>
+    <p data-state="loading" role="status">Carregando as chamadas.</p>
+    <div data-state="ready" hidden>
+      <ol class="timeline" id="latest-list" role="list" data-acronyms={acronyms}></ol>
+      <p><a class="link-block" href="/chamadas">Ver todas as chamadas</a></p>
+    </div>
+    <p data-state="empty" hidden>Nenhuma chamada encontrada ainda. Cadastre-se para saber da próxima.</p>
+    <div data-state="error" role="alert" hidden>
+      <p>Não conseguimos carregar as chamadas. Se tiver pressa, veja direto no site da universidade.</p>
+      <button class="button button-quiet" id="latest-retry" type="button">Tentar de novo</button>
+    </div>
+  </section>
+</Base>
+<script>
+  import "../scripts/home.ts";
+</script>

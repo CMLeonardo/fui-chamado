@@ -1,0 +1,52 @@
+---
+import { UNIVERSITIES } from "@fui-chamado/shared";
+import Base from "../layouts/Base.astro";
+
+const acronyms = JSON.stringify(Object.fromEntries(UNIVERSITIES.map((u) => [u.id, u.acronym])));
+---
+
+<Base
+  title="Chamadas publicadas | Fui Chamado?"
+  description="Chamadas da lista de espera do Sisu, com link para o documento oficial de cada universidade."
+>
+  <div class="wrap page">
+    <h1>Chamadas publicadas</h1>
+    <p class="lead">Veja o que já saiu e abra a lista oficial para procurar seu nome.</p>
+
+    <form id="filter">
+      <fieldset>
+        <legend>Filtrar por universidade</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="universidade" value="" checked /><span>Todas</span></label>
+          {UNIVERSITIES.map((u) => (
+            <label class="chip"><input type="radio" name="universidade" value={u.id} /><span>{u.acronym}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    </form>
+
+    <section id="calls" aria-label="Lista de chamadas">
+      <p class="small" id="calls-count" role="status"></p>
+      <p data-state="loading" role="status">Carregando as chamadas.</p>
+      <div data-state="ready" hidden>
+        <ol class="timeline" id="calls-list" role="list" data-acronyms={acronyms}></ol>
+      </div>
+      <div data-state="empty" hidden>
+        <p>Nenhuma chamada encontrada aqui ainda.</p>
+        <p><a class="link-block" href="/">Receber aviso da próxima</a></p>
+      </div>
+      <div data-state="error" role="alert" hidden>
+        <p id="calls-error"></p>
+        <p>Se tiver pressa, veja direto no site da universidade.</p>
+        <button class="button button-quiet" id="calls-retry" type="button">Tentar de novo</button>
+      </div>
+    </section>
+
+    <p class="small">
+      Lemos as datas automaticamente e podemos errar. O que vale é o documento da universidade.
+    </p>
+  </div>
+</Base>
+<script>
+  import "../scripts/calls.ts";
+</script>

@@ -1,0 +1,17 @@
+# Lista de permissão: nada entra na imagem sem estar aqui.
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!packages
+!apps
+**/node_modules
+**/dist
+**/.astro
+**/.wrangler
+apps/*/data
+**/test
+**/coverage
+**/.env*
+**/.dev.vars*
+**/*.log

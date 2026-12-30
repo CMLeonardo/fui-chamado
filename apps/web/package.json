@@ -1,0 +1,17 @@
+{
+  "name": "@fui-chamado/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fui-chamado/shared": "^0.1.0",
+    "astro": "^7.5.5"
+  }
+}

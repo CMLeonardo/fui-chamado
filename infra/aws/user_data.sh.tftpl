@@ -1,0 +1,62 @@
+#!/bin/bash
+# Roda uma vez, no primeiro boot. Log: /var/log/cloud-init-output.log
+set -euo pipefail
+umask 077
+export HOME=/root
+
+APP_DIR=/opt/fui-chamado
+PLUGINS=/usr/local/lib/docker/cli-plugins
+
+# Compilar o site aperta os 2 GB da t3.small.
+dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+dnf install -y docker git openssl
+systemctl enable --now docker
+
+# Compose e Buildx com versão e SHA-256 fixos, das páginas oficiais de releases.
+install_plugin() {
+  curl -fsSL --retry 5 --retry-all-errors -o "/tmp/$1" "$2"
+  echo "$3  /tmp/$1" | sha256sum -c -
+  install -D -m 0755 "/tmp/$1" "$PLUGINS/$1"
+  rm -f "/tmp/$1"
+}
+install -d -m 0755 "$PLUGINS"
+install_plugin docker-compose \
+  https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64 \
+  cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
+install_plugin docker-buildx \
+  https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64 \
+  903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4
+
+# Só o commit pedido. O checkout usa umask 022: os contêineres leem os arquivos como "node".
+(
+  umask 022
+  git init -q "$APP_DIR"
+  cd "$APP_DIR"
+  git remote add origin '${repository_url}'
+  git fetch -q --depth 1 origin '${repository_commit}'
+  git checkout -q --detach FETCH_HEAD
+)
+cd "$APP_DIR"
+test "$(git rev-parse HEAD)" = '${repository_commit}'
+
+# Segredos nascem aqui: não passam pelo Terraform, pelo estado nem pelo log.
+# As chaves do Turnstile são as públicas de teste, que sempre aprovam:
+# https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+COLLECTOR_TOKEN=$(openssl rand -hex 32)
+TOKEN_SECRET=$(openssl rand -hex 32)
+cat > .env <<EOF
+ENVIRONMENT=demo
+PUBLIC_BASE_URL=http://localhost:8787
+COLLECTOR_TOKEN=$COLLECTOR_TOKEN
+TOKEN_SECRET=$TOKEN_SECRET
+PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+EMAIL_PROVIDER=mailpit
+EOF
+
+docker compose up -d --build --wait --wait-timeout 180
+echo "fui-chamado: demonstração pronta"

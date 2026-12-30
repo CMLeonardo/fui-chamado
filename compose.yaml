@@ -1,0 +1,67 @@
+# Desenvolvimento e demonstração em EC2. Antes: cp .env.example .env
+#   docker compose up -d --build --wait
+#   docker compose run --rm --build collector --all   # primeira coleta; depois, sem --all
+name: fui-chamado
+
+x-hardening: &hardening
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  api:
+    <<: *hardening
+    image: fui-chamado-api
+    build:
+      context: .
+      target: api
+      args:
+        PUBLIC_TURNSTILE_SITE_KEY: ${PUBLIC_TURNSTILE_SITE_KEY:-}
+    restart: unless-stopped
+    ports: ["127.0.0.1:${API_PORT:-8787}:8787"]
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-local}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8787}
+      # Sem padrão de propósito: a demonstração não pode subir com valor conhecido por esquecimento.
+      COLLECTOR_TOKEN: ${COLLECTOR_TOKEN:?copie .env.example para .env}
+      TOKEN_SECRET: ${TOKEN_SECRET:?copie .env.example para .env}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-mailpit}
+      EMAIL_FROM: ${EMAIL_FROM:-Fui Chamado? <alertas@localhost.test>}
+      EMAIL_REPLY_TO: ${EMAIL_REPLY_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAILPIT_URL: http://mailpit:8025
+      EMAIL_DAILY_LIMIT: ${EMAIL_DAILY_LIMIT:-100}
+      ACTIVE_SUBSCRIBERS_LIMIT: ${ACTIVE_SUBSCRIBERS_LIMIT:-80}
+    volumes: ["data:/data"]
+    depends_on:
+      mailpit: { condition: service_healthy }
+
+  mailpit:
+    <<: *hardening
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    restart: unless-stopped
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
+    environment:
+      MP_MAX_MESSAGES: 500
+
+  collector:
+    <<: *hardening
+    image: fui-chamado-collector
+    build:
+      context: .
+      target: collector
+    profiles: [collect]
+    environment:
+      API_BASE_URL: http://api:8787
+      COLLECTOR_TOKEN: ${COLLECTOR_TOKEN:?copie .env.example para .env}
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  data:

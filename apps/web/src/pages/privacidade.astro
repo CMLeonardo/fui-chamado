@@ -1,0 +1,52 @@
+---
+import Base from "../layouts/Base.astro";
+
+const CONTACT_EMAIL = "fuichamadohelp@gmail.com";
+---
+
+<Base title="Privacidade | Fui Chamado?" description="Quais dados o Fui Chamado? guarda, para quê e como apagar.">
+  <article class="wrap page prose">
+    <h1>Seus dados, sem letra miúda</h1>
+    <p class="lead">Pedimos só o necessário para mandar o aviso.</p>
+
+    <h2>O que guardamos</h2>
+    <p>
+      De você, só o <strong>e-mail</strong> e as <strong>universidades</strong> que marcou. Para o serviço funcionar,
+      registramos também quando o cadastro foi feito e quais avisos já enviamos, para não repetir.
+    </p>
+    <p>Não pedimos nome, CPF, nota nem senha.</p>
+
+    <h2>Para que usamos</h2>
+    <p>Para confirmar seu cadastro e avisar quando sair uma nova chamada. Não vendemos dados nem enviamos propaganda.</p>
+    <p>Usamos seus dados porque você pediu os avisos. Você pode mudar de ideia quando quiser.</p>
+
+    <h2>E os nomes nas listas?</h2>
+    <p>
+      As listas das universidades trazem nomes de candidatos. Não extraímos, não guardamos em cadastro e não oferecemos
+      busca por esses nomes. Por isso não sabemos se você foi chamado.
+    </p>
+
+    <h2>Quem participa do serviço</h2>
+    <ul>
+      <li><strong>Resend</strong> entrega os e-mails e, para isso, recebe seu endereço.</li>
+      <li>
+        <strong>Cloudflare</strong> hospeda o site e os dados. Também pode verificar se quem preenche o cadastro é uma
+        pessoa. Como toda hospedagem, recebe dados técnicos do acesso, como o endereço IP.
+      </li>
+    </ul>
+    <p>Essas empresas podem processar dados fora do Brasil.</p>
+    <p>Este site não usa cookies de propaganda nem ferramentas que acompanham sua navegação.</p>
+
+    <h2>Como apagar</h2>
+    <p>
+      Abra o link de gerenciamento que vem nos nossos e-mails e toque em “Apagar cadastro”. A remoção no serviço é imediata.
+      As cópias de segurança são apagadas em até 30 dias.
+    </p>
+
+    <h2>Fale com o responsável</h2>
+    <p>
+      Para tirar dúvidas ou pedir acesso, correção ou exclusão dos seus dados, escreva para
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+    </p>
+  </article>
+</Base>

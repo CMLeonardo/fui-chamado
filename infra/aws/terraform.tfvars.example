@@ -1,0 +1,8 @@
+# Copie para terraform.tfvars (ignorado pelo Git) e ajuste.
+region            = "us-east-1"
+instance_type     = "t3.small"
+expires_on        = "2027-01-15"
+repository_url    = "https://github.com/SEU-USUARIO/fui-chamado.git"
+repository_commit = "0000000000000000000000000000000000000000" # git rev-parse HEAD
+budget_email      = "voce@example.com"
+budget_limit_usd  = 5

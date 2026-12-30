@@ -1,0 +1,14 @@
+# cp terraform.tfvars.example terraform.tfvars
+account_id        = "SUBSTITUA_ID_DA_CONTA"
+turnstile_domains = ["fui-chamado.SUBSTITUA.workers.dev"]
+
+# Só com domínio próprio:
+# zone_id         = "SUBSTITUA_ID_DA_ZONA"
+# worker_hostname = "fuichamado.exemplo.com.br" # depois do primeiro deploy
+#
+# Copie os valores do painel da Resend. O nome precisa ser completo, com o domínio.
+# resend_records = {
+#   mx   = { type = "MX", name = "send.exemplo.com.br", content = "VALOR_DO_PAINEL", priority = 10 }
+#   spf  = { type = "TXT", name = "send.exemplo.com.br", content = "VALOR_DO_PAINEL" }
+#   dkim = { type = "TXT", name = "resend._domainkey.exemplo.com.br", content = "VALOR_DO_PAINEL" }
+# }

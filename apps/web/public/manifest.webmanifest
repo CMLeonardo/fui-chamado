@@ -1,0 +1,11 @@
+{
+  "name": "Fui Chamado?",
+  "short_name": "Fui Chamado?",
+  "description": "Aviso por e-mail quando sai nova chamada da lista de espera do Sisu.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#e6f0ea",
+  "theme_color": "#17493c",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
